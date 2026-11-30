@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Site-wide Admin section `site_downloads` and overview screen `site_download_logs` for staff who can open the admin root. Widgets are `site_downloads.total` (period count and change versus the previous period), `site_downloads.over_time`, and `site_downloads.top_items`. The overview filters by period, group by, Who, Workspace, Action (`download_action=`), Kind, and Item (`item=`). The chart reuses Metrics `download_logs.over_time` with `scope: :site` and `site_authorized: true`.
 - Indexes on `recording_studio_downloadable_download_logs`: `occurred_at`, and `(occurred_at, recording_id)`.
+- Development and the dummy lock `websocket-driver` 0.9.1 (`websocket-extensions` 0.3.0) so the lockfile clears GHSA-pf93-24xc-xgxc.
 
 ### Changed
 

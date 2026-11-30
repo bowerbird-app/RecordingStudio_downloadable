@@ -191,14 +191,28 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
   end
 
   def ensure_admin_root!(actor)
+    previous_actor = Current.actor
+    Current.actor = actor
     recordable = AdminRoot.find_or_create_by!(name: "Admin")
     recording = RecordingStudio.create_root_recording!(recordable, actor: actor)
     return recording if RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: :view)
 
     bootstrapped = RecordingStudioAccessible.bootstrap_owner_access!(recording: recording, actor: actor)
-    raise bootstrapped.error if bootstrapped.failure?
+    return recording if bootstrapped.success?
+
+    # Seeds name this root "Admin" and bootstrap admin@admin.com. A later
+    # example has to be invited by that owner; a second bootstrap is refused.
+    manager = RecordingStudioAccessible.actors_with_access(recording: recording, minimum_role: :admin).first&.actor
+    raise bootstrapped.error if manager.nil?
+
+    granted = RecordingStudioAccessible.grant_access(
+      recording: recording, actor: actor, role: :admin, manager_actor: manager
+    )
+    raise granted.error if granted.failure?
 
     recording
+  ensure
+    Current.actor = previous_actor
   end
 
   def grant_edit!(recording, actor)
