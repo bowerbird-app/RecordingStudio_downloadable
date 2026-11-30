@@ -171,16 +171,28 @@ RecordingStudioAdmin.configure do |config|
   config.authentication_method = :authenticate_user!
   config.current_actor_method = :current_user
   config.access_recording_resolver = lambda do |context|
-    if RecordingStudioDownloadable::Admin.recording_id?(context)
+    if RecordingStudioDownloadable::Admin.site_request?(context)
+      RecordingStudioAccessible.admin_root(context: context)
+    elsif RecordingStudioDownloadable::Admin.recording_id?(context)
       RecordingStudioDownloadable::Admin.recording_for(context)
     else
       context.controller.current_root_recording
     end
   end
+
+  # Only needed when Root Switchable is mounted. Site screens use the admin
+  # root, so the current root has to be that recording too.
+  config.current_root_recording_resolver = lambda do |context|
+    if RecordingStudioDownloadable::Admin.site_request?(context)
+      RecordingStudioAccessible.admin_root(context: context)
+    elsif defined?(RecordingStudio::RootSwitchable)
+      RecordingStudio::RootSwitchable.current_root_recording
+    end
+  end
 end
 ```
 
-`recording_id` is the anchor whose logs you are opening. Without that param, the resolver should return the current root. A missing or trashed id stays unresolved so Admin refuses the page.
+`recording_id` is the anchor whose logs you are opening on `download_logs` and `download_logs_rollup`. Without that param, the resolver should return the current root. A missing or trashed id stays unresolved so Admin refuses that page. Site screens ignore `recording_id` and use the admin root. See [Site downloads](#site-downloads).
 
 `download_logs?recording_id=` lists that recording only. Its filters are the period, group by, and Who. Kind and the within filters are not on that screen.
 
@@ -221,6 +233,48 @@ Admin's `date_range` filter always renders a free start/end calendar, and its pr
 When `RecordingStudio_metrics` is loaded, Downloadable registers `download_logs.total` (count) and `download_logs.over_time` (timeseries on `occurred_at`). The chart calls `RecordingStudioMetrics::Admin.chart_series` with `MetricsRegistration.context_for(recording:, actor:, relation:)`. That context uses scope `:root` and an `authorized_relation` already limited to the history query (the anchor on the plain screen, or the anchor and its allowed descendants on the rollup, and the active filters when the screen draws the chart). Passing the Admin context straight into `chart_series` would also send the root recording, and Metrics would treat the log table as a recordable and return no points.
 
 `chart_series` returns `{ x:, y: }` points (RecordingStudio_metrics 0.5.0). The screen hands that series to Admin. The counts stay the same.
+
+## Site downloads
+
+Site staff get a separate Admin section, `site_downloads`, and one overview screen, `site_download_logs`. The per-recording `downloads` section and the `download_logs` / `download_logs_rollup` screens stay as they are.
+
+The section is `blast_radius :site`. Admin shows it only when the access recording is `RecordingStudioAccessible.admin_root` and `RecordingStudioAccessible.admin?` allows the actor at Admin's `required_access_role` (default `:view`). There is no new Accessible action. A person who can edit one workspace cannot open this section. Hosts that mount Root Switchable also return that admin root from `current_root_recording_resolver` on these requests. Admin refuses a page when the access root and the current root differ.
+
+The host turns the section on from its admin root:
+
+```ruby
+class AdminRoot < ApplicationRecord
+  include RecordingStudioAdmin::AllowsAdminSections
+
+  recording_studio_recordable label: "Admin", root: true
+  RecordingStudio.enable_capability(:accessible, on: self)
+
+  recording_studio_admin_sections do
+    section :site_downloads
+  end
+end
+
+RecordingStudioAccessible.configure do |config|
+  config.admin_root_resolver = lambda do |context: nil|
+    admin_root = AdminRoot.find_by(name: "Admin")
+    next unless admin_root
+
+    RecordingStudio::Recording.kept.find_by(recordable: admin_root, parent_recording_id: nil)
+  end
+end
+```
+
+The section shows three widgets. `site_downloads.recent` is a last-4-weeks trend that also shows that period's count and the change versus the previous period. `site_downloads.total` is the all-time count. `site_downloads.top_items` lists the busiest items for the period, with each item's count beside its name. Each links to the overview. A top-item link adds `item=`, the id of that item. Do not use `recording_id` for that filter. On these screens `recording_id` is the per-recording access anchor, and sending it would leave the admin root.
+
+```
+/admin/sections/site_downloads
+/admin/screens/site_download_logs
+/admin/screens/site_download_logs?item=:id
+```
+
+The overview chart calls Metrics `download_logs.over_time` with `scope: :site` and `site_authorized: true`. Filters are the same period presets as history (last 4 weeks by default; all time on the chart is clamped to Metrics' 366-day cap), group by, Who, Workspace, Action, Kind, and Item. The Action query key is `download_action`, because `action` is a Rails routing param. There is no within filter and no `scope=subtree`. The table is when, who, what, and workspace. IP addresses, user agents, and metadata stay off the page.
+
+Run the new index migration. It adds `occurred_at` and `(occurred_at, recording_id)` on `recording_studio_downloadable_download_logs`.
 
 ## Gating download stats
 

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-30
+
+### Added
+
+- Site-wide Admin section `site_downloads` and overview screen `site_download_logs` for staff who can open the admin root. Widgets are `site_downloads.recent` (last-4-weeks trend with that period's count and the change versus the previous period), `site_downloads.total` (all-time count), and `site_downloads.top_items` (each item's period count beside its name). The overview filters by period, group by, Who, Workspace, Action (`download_action=`), Kind, and Item (`item=`). The chart reuses Metrics `download_logs.over_time` with `scope: :site` and `site_authorized: true`.
+- Indexes on `recording_studio_downloadable_download_logs`: `occurred_at`, and `(occurred_at, recording_id)`.
+- Development and the dummy lock `websocket-driver` 0.9.1 (`websocket-extensions` 0.3.0) so the lockfile clears GHSA-pf93-24xc-xgxc.
+
+### Changed
+
+- The per-recording `downloads` section and the `download_logs` / `download_logs_rollup` screens are unchanged. The dummy admin mount resolves the admin root for site screens and still uses `recording_id` for per-recording history.
+
+### Upgrade notes
+
+- Bump to `0.17.0`. Run `bin/rails generate recording_studio_downloadable:migrations` and migrate. The new migration only adds indexes.
+- Enable `section :site_downloads` on the host admin root (`AllowsAdminSections`). Set `RecordingStudioAccessible.admin_root_resolver`. Point the Admin access recording at that root for site screens. There is no new Accessible action.
+- Do not pass `recording_id` to filter the site overview. Use `item=`. See [UPGRADING.md](UPGRADING.md).
+
 ## [0.16.1] - 2026-11-23
 
 ### Added
@@ -403,7 +421,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Direct Attachable file discovery, ZIP generation via Active Job, package persistence, and an authorized download route.
 - Authorization maps action `:download` to an Accessible role (default `:view`) the same way Attachable does.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.14.1...v0.15.0

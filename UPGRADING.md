@@ -1,5 +1,16 @@
 # Upgrading Recording Studio Downloadable
 
+## 0.17.0
+
+`0.17.0` adds a site-wide download section for staff. Per-recording history is unchanged. No data backfill.
+
+1. Pin `recording_studio_downloadable` to `0.17.0`.
+2. Run `bin/rails generate recording_studio_downloadable:migrations` and migrate. The new migration adds `occurred_at` and `(occurred_at, recording_id)` indexes on `recording_studio_downloadable_download_logs`.
+3. On the admin root recordable, `include RecordingStudioAdmin::AllowsAdminSections` and enable `section :site_downloads`.
+4. Set `RecordingStudioAccessible.configuration.admin_root_resolver` to the kept admin-root recording. Admin's access recording for `site_downloads` and `site_download_logs` must be that recording. Hosts that mount Root Switchable also set `current_root_recording_resolver` to that same recording on site requests, because Admin refuses a page whose access root is not the current root. `blast_radius :site` then requires `RecordingStudioAccessible.admin?` at Admin's `required_access_role` (default `:view`). Do not add an Accessible action.
+5. Keep `recording_id` for `download_logs` and `download_logs_rollup` only. The site overview filters one item with `item=`. The Action filter query key is `download_action`, because `action` is a Rails routing param. Sending `recording_id` on the site screen selects the per-recording access anchor and leaves the admin root.
+6. The overview never renders IP addresses, user agents, or metadata. Hosts do not need a view change for that.
+
 ## 0.16.1
 
 `0.16.1` registers named MCP tools for the download actions. No Downloadable migration. Recording Studio MCP is not a gemspec dependency.

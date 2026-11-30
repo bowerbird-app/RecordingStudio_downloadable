@@ -24,6 +24,11 @@ class LogsRegistrationTest < ActiveSupport::TestCase
                  RecordingStudioDownloadable::DownloadLog.table_name
     refute_includes connection_table_options, "PARTITION BY"
     assert_empty RecordingStudioLogs.registry.aggregations_for(log)
+    indexes = RecordingStudioDownloadable::DownloadLog.connection.indexes(
+      RecordingStudioDownloadable::DownloadLog.table_name
+    ).map(&:name)
+    assert_includes indexes, "index_rs_download_logs_on_occurred_at"
+    assert_includes indexes, "index_rs_download_logs_on_occurred_at_and_recording"
   end
 
   test "metrics still read raw download logs" do
