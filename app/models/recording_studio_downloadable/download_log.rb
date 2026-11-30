@@ -9,6 +9,9 @@ module RecordingStudioDownloadable
 
     belongs_to :recording, class_name: "RecordingStudio::Recording",
                            inverse_of: :downloadable_download_logs
+    belongs_to :root_recording, class_name: "RecordingStudio::Recording",
+                                optional: true,
+                                inverse_of: false
     belongs_to :actor, polymorphic: true, optional: true
     belongs_to :impersonator, polymorphic: true, optional: true
 

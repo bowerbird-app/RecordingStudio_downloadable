@@ -100,6 +100,16 @@ begin
   if press_kit_recording.downloadable_download_logs.none?
     seed_download_logs.call(press_kit_recording, user, colleague)
   end
+  if accessible_root_recording.downloadable_download_logs.none?
+    seed_download_logs.call(accessible_root_recording, user, colleague)
+  end
+
+  admin_recordable = AdminRoot.find_or_create_by!(name: "Admin")
+  admin_recording = RecordingStudio.create_root_recording!(admin_recordable, actor: user)
+  unless RecordingStudioAccessible.authorized?(actor: user, recording: admin_recording, role: :view)
+    bootstrapped = RecordingStudioAccessible.bootstrap_owner_access!(recording: admin_recording, actor: user)
+    raise bootstrapped.error if bootstrapped.failure?
+  end
 
   stored = RecordingStudioDownloadable::Sources::Attachments.call(press_kit_recording)
   if stored.empty?

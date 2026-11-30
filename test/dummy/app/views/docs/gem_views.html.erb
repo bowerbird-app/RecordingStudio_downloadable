@@ -40,6 +40,12 @@
       method: "GET",
       path: "/admin/screens/download_logs?recording_id=:recording_id",
       purpose: "Admin download history for people who can edit. Period presets, a downloads-over-time chart, and who downloaded. download_logs_rollup includes descendants. That view adds Kind, a within filter per allowlisted type, and a What column. recordable_type in the URL is one class name. Do not send scope=subtree. Download permission does not open this page."
+    },
+    {
+      helper: "recording_studio_admin_admin.screen_path(\"site_download_logs\")",
+      method: "GET",
+      path: "/admin/screens/site_download_logs",
+      purpose: "Site-wide download activity for someone who can open the admin root. Period presets, a chart, and recent rows (when, who, what, workspace). Top items link here with item=. Do not send recording_id. IP addresses stay off the page."
     }
   ] %>
 
