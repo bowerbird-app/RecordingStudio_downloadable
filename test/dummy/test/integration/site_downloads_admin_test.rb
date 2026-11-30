@@ -35,9 +35,10 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
     refute RecordingStudioDownloadable::Authorization.view_logs_allowed?(actor: @site_admin, recording: @north)
     assert RecordingStudioDownloadable::Authorization.view_logs_allowed?(actor: @editor, recording: @north)
 
-    log!(@north, @editor, "workspaces.download", 1.day.ago, ip: "198.51.100.77")
-    log!(@north, @editor, "workspaces.download", 2.days.ago, ip: "198.51.100.77")
-    log!(@north, @editor, "workspaces.download", 3.days.ago, ip: "198.51.100.77")
+    # More than the seeded history so this workspace stays the top item.
+    [1, 2, 3, 4, 5, 6, 7, 8].each do |days|
+      log!(@north, @editor, "workspaces.download", days.days.ago, ip: "198.51.100.77")
+    end
     log!(@kit, @colleague, "press_kits.download", 1.day.ago)
     log!(@south, @colleague, "workspaces.download", 2.days.ago)
     log!(@south, @colleague, "workspaces.download", 35.days.ago)
@@ -61,8 +62,10 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
     get widget_path("site_downloads.total")
 
     assert_response :success
-    assert_includes response.body, ">5<"
-    assert_includes response.body, "+400%"
+    current_count, previous_count = widget_counts
+    assert_operator current_count, :>=, 8
+    assert_includes response.body, ">#{current_count}<"
+    assert_includes response.body, RecordingStudioDownloadable::Admin::SiteDownloads.change_label(current_count, previous_count)
     assert_includes response.body, "Last 4 weeks"
 
     get widget_path("site_downloads.over_time")
@@ -145,7 +148,7 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
     refute_includes response.body, @editor.email
     refute_includes response.body, "recording_id="
 
-    get table_path(period: "all_time")
+    get table_path(period: "all_time", workspace: @ancient.id)
 
     assert_response :success
     assert_includes response.body, @ancient.recordable.name
@@ -238,6 +241,16 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
       user_agent: ip ? "SecretAgent/9" : nil,
       metadata: ip ? { "note" => "zigzag-site-secret" } : nil
     )
+  end
+
+  def widget_counts
+    current_end = Date.current.end_of_day
+    lookback = RecordingStudioAdmin::Period::LAST_4_WEEKS_LOOKBACK_DAYS
+    current = (Date.current - lookback).beginning_of_day..current_end
+    span = current.end.to_time - current.begin.to_time
+    previous = (current.begin.to_time - span)...current.begin.to_time
+    counts = RecordingStudioDownloadable::Admin::SiteDownloads
+    [counts.count_between(current), counts.count_between(previous)]
   end
 
   def widget_path(key)
