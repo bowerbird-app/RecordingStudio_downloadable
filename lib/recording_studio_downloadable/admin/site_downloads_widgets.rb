@@ -3,10 +3,11 @@
 module RecordingStudioDownloadable
   module Admin
     module SiteDownloadsWidgets
-      TOTAL = RecordingStudioAdmin::Widget.new(SiteDownloads::TOTAL_WIDGET) do
-        type :number
-        title { Copy.t("history.downloads", default: Copy::STATS_DOWNLOADS) }
-        info { Copy.t("site.total_info", default: Copy::SITE_TOTAL_INFO) }
+      RECENT = RecordingStudioAdmin::Widget.new(SiteDownloads::RECENT_WIDGET) do
+        type :chart
+        chart_type :line
+        title { Copy.t("site.recent_title", default: Copy::SITE_RECENT_TITLE) }
+        info { Copy.t("site.recent_info", default: Copy::SITE_RECENT_INFO) }
         change_good_when :up
         blast_radius :site
         metadata do |context|
@@ -23,20 +24,20 @@ module RecordingStudioDownloadable
             SiteDownloads.count_between(previous)
           )
         end
+        series { |context| SiteDownloads.widget_series(context) }
+        chart_options({ stroke: { curve: "straight", width: 2 }, xaxis: { labels: { show: false } } })
         link_to { |context| SiteDownloads.overview_path(context) }
         link_label { Copy.t("site.open", default: Copy::SITE_OPEN) }
       end
 
-      OVER_TIME = RecordingStudioAdmin::Widget.new(SiteDownloads::OVER_TIME_WIDGET) do
-        type :chart
-        chart_type :line
-        title { Copy.t("history.chart_title", default: Copy::CHART_TITLE) }
+      TOTAL = RecordingStudioAdmin::Widget.new(SiteDownloads::TOTAL_WIDGET) do
+        type :number
+        title { Copy.t("site.all_time_title", default: Copy::SITE_ALL_TIME_TITLE) }
         hide_change
         hide_period
         blast_radius :site
-        series { |context| SiteDownloads.widget_series(context) }
-        chart_options({ stroke: { curve: "straight", width: 2 }, xaxis: { labels: { show: false } } })
-        link_to { |context| SiteDownloads.overview_path(context) }
+        value { SiteDownloads.all_time_count }
+        link_to { |context| SiteDownloads.overview_path(context, period: "all_time") }
         link_label { Copy.t("site.open", default: Copy::SITE_OPEN) }
       end
 
@@ -54,7 +55,7 @@ module RecordingStudioDownloadable
         link_label { Copy.t("site.open", default: Copy::SITE_OPEN) }
       end
 
-      ALL = [TOTAL, OVER_TIME, TOP_ITEMS].freeze
+      ALL = [RECENT, TOTAL, TOP_ITEMS].freeze
     end
   end
 end

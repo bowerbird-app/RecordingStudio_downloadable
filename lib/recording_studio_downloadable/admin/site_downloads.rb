@@ -9,8 +9,8 @@ module RecordingStudioDownloadable
     # Item links use `item`, never `recording_id` (that param selects the
     # per-recording history anchor).
     module SiteDownloads
+      RECENT_WIDGET = "site_downloads.recent"
       TOTAL_WIDGET = "site_downloads.total"
-      OVER_TIME_WIDGET = "site_downloads.over_time"
       TOP_ITEMS_WIDGET = "site_downloads.top_items"
       WIDGET_PERIOD = :last_4_weeks
       TOP_LIMIT = 5
@@ -39,6 +39,10 @@ module RecordingStudioDownloadable
 
       def period_label_for(context)
         DownloadLogsScreen.period_label_for(context)
+      end
+
+      def all_time_count
+        DownloadLog.count
       end
 
       def count_between(range)
@@ -87,7 +91,7 @@ module RecordingStudioDownloadable
         rows.map do |item_id, count|
           {
             text: names.fetch(item_id),
-            label: count.to_s,
+            trailing: count.to_s,
             href: item_path(context, item_id)
           }
         end

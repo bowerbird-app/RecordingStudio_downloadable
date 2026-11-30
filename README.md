@@ -264,7 +264,7 @@ RecordingStudioAccessible.configure do |config|
 end
 ```
 
-The section shows three widgets for the last 4 weeks: a download count with the change versus the previous period (`site_downloads.total`), a trend (`site_downloads.over_time`), and the busiest items (`site_downloads.top_items`). Each links to the overview. A top-item link adds `item=`, the id of that item. Do not use `recording_id` for that filter. On these screens `recording_id` is the per-recording access anchor, and sending it would leave the admin root.
+The section shows three widgets. `site_downloads.recent` is a last-4-weeks trend that also shows that period's count and the change versus the previous period. `site_downloads.total` is the all-time count. `site_downloads.top_items` lists the busiest items for the period, with each item's count beside its name. Each links to the overview. A top-item link adds `item=`, the id of that item. Do not use `recording_id` for that filter. On these screens `recording_id` is the per-recording access anchor, and sending it would leave the admin root.
 
 ```
 /admin/sections/site_downloads

@@ -59,25 +59,30 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "See activity"
     assert_includes response.body, "Every download on the site."
 
-    get widget_path("site_downloads.total")
+    get widget_path("site_downloads.recent")
 
     assert_response :success
     current_count, previous_count = widget_counts
     assert_operator current_count, :>=, 8
+    assert_includes response.body, "Recent downloads"
     assert_includes response.body, ">#{current_count}<"
     assert_includes response.body, RecordingStudioDownloadable::Admin::SiteDownloads.change_label(current_count, previous_count)
     assert_includes response.body, "Last 4 weeks"
+    assert_includes response.body, "site_download_logs"
 
-    get widget_path("site_downloads.over_time")
+    get widget_path("site_downloads.total")
 
     assert_response :success
-    assert_includes response.body, "Downloads over time"
-    assert_includes response.body, "site_download_logs"
+    assert_includes response.body, "Total downloads"
+    assert_includes response.body, ">#{RecordingStudioDownloadable::DownloadLog.count}<"
+    refute_includes response.body, "Last 4 weeks"
 
     get widget_path("site_downloads.top_items")
 
     assert_response :success
+    north_count = RecordingStudioDownloadable::DownloadLog.where(recording_id: @north.id, occurred_at: widget_current_range).count
     assert_includes response.body, @north.recordable.name
+    assert_includes response.body, %(class="flex-shrink-0 ml-2">#{north_count}<)
     assert_includes response.body, "item=#{@north.id}"
     refute_includes response.body, "recording_id="
   end
@@ -243,10 +248,13 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
     )
   end
 
-  def widget_counts
-    current_end = Date.current.end_of_day
+  def widget_current_range
     lookback = RecordingStudioAdmin::Period::LAST_4_WEEKS_LOOKBACK_DAYS
-    current = (Date.current - lookback).beginning_of_day..current_end
+    (Date.current - lookback).beginning_of_day..Date.current.end_of_day
+  end
+
+  def widget_counts
+    current = widget_current_range
     span = current.end.to_time - current.begin.to_time
     previous = (current.begin.to_time - span)...current.begin.to_time
     counts = RecordingStudioDownloadable::Admin::SiteDownloads

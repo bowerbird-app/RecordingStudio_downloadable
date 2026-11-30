@@ -14,8 +14,8 @@ module RecordingStudioDownloadable
            url: ->(context) { context.admin_screen_path(SITE_SCREEN_KEY) },
            style: :primary
 
-      widget SiteDownloads::TOTAL_WIDGET, params: { preset_key: SiteDownloads::WIDGET_PERIOD }
-      widget SiteDownloads::OVER_TIME_WIDGET, params: { preset_key: SiteDownloads::WIDGET_PERIOD }
+      widget SiteDownloads::RECENT_WIDGET, params: { preset_key: SiteDownloads::WIDGET_PERIOD }
+      widget SiteDownloads::TOTAL_WIDGET
       widget SiteDownloads::TOP_ITEMS_WIDGET, params: { preset_key: SiteDownloads::WIDGET_PERIOD }
     end
   end
