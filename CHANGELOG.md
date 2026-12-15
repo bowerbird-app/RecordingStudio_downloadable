@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `recording_studio_downloadable_history_link` follows the Admin surface that matches the request. A page under `/stats` links to `/stats/screens/…`. A request that is not under a mounted surface still uses the default mount.
+- Development and the dummy lock `rack` 3.2.9 and `websocket-driver` 0.9.2 so the lockfile clears the December 2026 advisories on 3.2.8 and 0.9.1.
 
 ### Upgrade notes
 
