@@ -29,6 +29,7 @@ module RecordingStudioDownloadable
       RecordingStudioAdmin.register_screen(SiteDownloadLogsScreen)
       RecordingStudioAdmin.register_section(DownloadsSection)
       RecordingStudioAdmin.register_section(SiteDownloadsSection)
+      RecordingDownloadsWidgets::ALL.each { |widget| RecordingStudioAdmin.register_widget(widget) }
       SiteDownloadsWidgets::ALL.each { |widget| RecordingStudioAdmin.register_widget(widget) }
       DownloadLogsRollupScreen.install_scope!
     end

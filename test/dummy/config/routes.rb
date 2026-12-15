@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   mount RecordingStudioMcp::Engine, at: "/recording_studio_mcp" if defined?(RecordingStudioMcp::Engine)
   mount RecordingStudioSiteSettings::Engine, at: "/recording_studio_site_settings" if defined?(RecordingStudioSiteSettings::Engine)
   recording_studio_admin_for :admin, at: "/admin"
+  recording_studio_admin_for :stats, at: "/stats"
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

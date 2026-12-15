@@ -222,7 +222,7 @@ recording_studio_downloadable_history_link(
 )
 ```
 
-The helper renders nothing unless Admin is loaded and the current person can view history. Without `rollup` or `recordable_type`, the recording must be downloadable and the link is the plain screen. `rollup: true` or a type opens `download_logs_rollup` and allows an anchor that is not downloadable. `scope:` raises. An array `recordable_type` raises. The plain link is `/admin/screens/download_logs?recording_id=…` when the host mounted Admin as `:admin` at `/admin`. A type adds one `recordable_type` value on the rollup screen. The Downloads section link opens the rollup for the current root.
+The helper renders nothing unless Admin is loaded and the current person can view history. Without `rollup` or `recordable_type`, the recording must be downloadable and the link is the plain screen. `rollup: true` or a type opens `download_logs_rollup` and allows an anchor that is not downloadable. `scope:` raises. An array `recordable_type` raises. The path follows the Admin surface that matches the request, so a surface mounted at `/stats` links to `/stats/screens/download_logs?recording_id=…`. A request that is not under a mounted surface uses the default mount (`/admin` in the dummy). A type adds one `recordable_type` value on the rollup screen. The Downloads section link opens the rollup for the access recording on that same surface.
 
 Admin also requires the current root (Root Switchable) to be that recording's root. A history link for another workspace is refused until the person switches. The dummy starts on Studio Workspace when the signed-in person can open it, so the home page History link matches.
 
@@ -234,9 +234,39 @@ When `RecordingStudio_metrics` is loaded, Downloadable registers `download_logs.
 
 `chart_series` returns `{ x:, y: }` points (RecordingStudio_metrics 0.5.0). The screen hands that series to Admin. The counts stay the same.
 
+## Downloads on a recording
+
+The `downloads` section is `blast_radius :recording`. It renders for the access recording whether that recording is a root or a descendant, on every Admin surface. Beside the history link it shows three widgets:
+
+- `downloads.recent` is the last 4 weeks, with that period's count and the change versus the previous period.
+- `downloads.total` is the all-time count.
+- `downloads.top_items` lists the busiest items in the period, with each item's count beside its name.
+
+Counts use the access recording and its kept descendants (`RecordingStudioAdmin::ScopedRecordings.kept_subtree_ids`, the same 5,000 cap as other Admin subtrees). The widgets do not know host types such as a workspace or a kit. Admin still requires its access role (default `:view`) to render the section. Each widget also requires `downloadable.view_logs` on the access recording (default `:edit`). Without it the count is empty and no name is shown. Top items also drop a recording the actor cannot view, so the list never names something they cannot open. Links go to `download_logs_rollup` for the access recording on the current surface. `recording_id` is that recording, which keeps a descendant anchor on the right page.
+
+Turn the section on from a recordable that declares admin sections:
+
+```ruby
+class Workspace < ApplicationRecord
+  include RecordingStudioAdmin::AllowsAdminSections
+
+  recording_studio_admin_sections do
+    section :downloads
+  end
+end
+```
+
+A recordable that does not declare sections leaves every section available, including this one. A descendant whose own recordable does not declare sections still renders the widgets when you open that descendant. If the recordable already lists sections, add `:downloads` to that list. Replacing the list with only this section hides screens the other sections linked, including the plain download history screen. The section itself links the rollup.
+
+```
+/admin/sections/downloads?recording_id=:id
+/stats/sections/downloads?recording_id=:id
+/stats/screens/download_logs_rollup?recording_id=:id
+```
+
 ## Site downloads
 
-Site staff get a separate Admin section, `site_downloads`, and one overview screen, `site_download_logs`. The per-recording `downloads` section and the `download_logs` / `download_logs_rollup` screens stay as they are.
+Site staff get a separate Admin section, `site_downloads`, and one overview screen, `site_download_logs`. The per-recording widgets above stay on `downloads`. The `download_logs` and `download_logs_rollup` screens stay as they are. Site widgets stay `blast_radius :site`.
 
 The section is `blast_radius :site`. Admin shows it only when the access recording is `RecordingStudioAccessible.admin_root` and `RecordingStudioAccessible.admin?` allows the actor at Admin's `required_access_role` (default `:view`). There is no new Accessible action. A person who can edit one workspace cannot open this section. Hosts that mount Root Switchable also return that admin root from `current_root_recording_resolver` on these requests. Admin refuses a page when the access root and the current root differ.
 

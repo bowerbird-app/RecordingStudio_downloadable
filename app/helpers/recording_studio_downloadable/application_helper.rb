@@ -179,10 +179,11 @@ module RecordingStudioDownloadable
       return unless defined?(RecordingStudioAdmin)
 
       key = history_screen_key(rollup: rollup, recordable_type: recordable_type)
-      base = history_screen_base(key)
-      params = { recording_id: recording.id }
-      params[:recordable_type] = recordable_type.to_s if recordable_type.present?
-      "#{base}?#{params.to_query}"
+      history_admin_context.scoped_screen_path(
+        key,
+        recording_id: recording.id,
+        recordable_type: recordable_type.presence
+      )
     end
 
     def history_screen_key(rollup:, recordable_type:)
@@ -190,12 +191,38 @@ module RecordingStudioDownloadable
       rollup || recordable_type.present? ? keys::ROLLUP_SCREEN_KEY : keys::SCREEN_KEY
     end
 
-    def history_screen_base(key)
-      if respond_to?(:recording_studio_admin_admin)
-        recording_studio_admin_admin.screen_path(key)
+    def history_admin_context
+      RecordingStudioAdmin::Context.new(
+        current_actor: downloadable_view_actor,
+        controller: history_controller,
+        routes: history_routes,
+        surface: history_surface
+      )
+    end
+
+    def history_surface
+      if respond_to?(:request, true) && request
+        RecordingStudioAdmin.configuration.surface_for_request(request)
       else
-        "#{RecordingStudioAdmin.configuration.default_mount_path}/screens/#{key}"
+        RecordingStudioAdmin.configuration.default_surface
       end
+    end
+
+    def history_controller
+      controller if respond_to?(:controller, true)
+    end
+
+    def history_routes
+      candidate = history_controller
+      return candidate if candidate.respond_to?(:screen_path)
+
+      blank_history_routes
+    end
+
+    # Answers neither screen_path nor the :admin mount helper, so Context
+    # builds the path from the surface that matches this request.
+    def blank_history_routes
+      @blank_history_routes ||= Object.new
     end
 
     def downloadable_package_status_path_for(recording)
