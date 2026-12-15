@@ -1,5 +1,16 @@
 # Upgrading Recording Studio Downloadable
 
+## 0.18.0
+
+`0.18.0` adds download counts to the per-recording `downloads` section and makes history links follow the current Admin surface. No migration.
+
+1. Pin `recording_studio_downloadable` to `0.18.0`.
+2. On a recordable that already lists admin sections, add `section :downloads` beside the sections it already has. A recordable that does not declare sections already shows every section, including this one. Do not replace an open list with only `:downloads`. Admin then limits screens to the ones those sections link, and the plain `download_logs` screen is not one of them. The section link is the rollup.
+3. The widgets are `downloads.recent`, `downloads.total`, and `downloads.top_items`. They count the access recording and its kept subtree (Admin's subtree, capped at `max_scoped_recordings`). They render on a root or a descendant (`blast_radius :recording`) on whatever surface is mounted, including one whose access root is not the admin root.
+4. Admin still requires its access role (default `:view`) before the section renders. Each widget also requires `downloadable.view_logs` (default `:edit`). Without that, the count is empty and no item is named. Top items also hide a recording the actor cannot view.
+5. Widget links and `recording_studio_downloadable_history_link` open `download_logs` or `download_logs_rollup` on the surface that matches the request. A request that is not under a mounted surface keeps the default mount (`/admin` in the dummy).
+6. Leave `site_downloads` and `site_download_logs` as they are. Do not point recording widgets at the site overview.
+
 ## 0.17.0
 
 `0.17.0` adds a site-wide download section for staff. Per-recording history is unchanged. No data backfill.

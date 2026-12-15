@@ -234,6 +234,15 @@ class DownloadableButtonHelperTest < ActionView::TestCase
     end
   end
 
+  test "history link follows a non-admin surface" do
+    @request.path_info = "/stats/sections/downloads"
+    html = recording_studio_downloadable_history_link(@recording).to_s
+
+    assert_includes html, "/stats/screens/download_logs?"
+    assert_includes html, @recording.id
+    refute_includes html, "/admin/screens/"
+  end
+
   test "anonymous visitors get a generate post when the audience is public" do
     audience = {
       allowed: %i[public granted],

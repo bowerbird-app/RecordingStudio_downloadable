@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-15
+
+### Added
+
+- Recording-scoped widgets on the existing `downloads` section: `downloads.recent` (last 4 weeks, with the change versus the previous period), `downloads.total` (all-time count), and `downloads.top_items` (busiest items in the period). Counts are the access recording and its kept subtree. `blast_radius` is `:recording`, so the widgets render on a root or a descendant, on any Admin surface. An actor without `downloadable.view_logs` sees an empty count and no names. Top items also omit a recording that actor cannot view. Each link opens `download_logs_rollup` for the access recording on the current surface.
+
+### Changed
+
+- `recording_studio_downloadable_history_link` follows the Admin surface that matches the request. A page under `/stats` links to `/stats/screens/…`. A request that is not under a mounted surface still uses the default mount.
+
+### Upgrade notes
+
+- Bump to `0.18.0`. There is no migration.
+- On recordables that already list admin sections, add `section :downloads` beside those sections. Recordables that do not declare sections already include it. Do not replace an open list with only `:downloads`, or Admin will hide screens that list does not link, including plain `download_logs`.
+- Site widgets (`site_downloads.*`) and the site overview are unchanged.
+
 ## [0.17.0] - 2026-11-30
 
 ### Added
@@ -421,7 +437,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Direct Attachable file discovery, ZIP generation via Active Job, package persistence, and an authorized download route.
 - Authorization maps action `:download` to an Accessible role (default `:view`) the same way Attachable does.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.15.0...v0.16.0
