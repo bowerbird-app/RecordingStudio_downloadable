@@ -468,6 +468,33 @@ recording.downloadable_source        # :attachments or :manifest
 
 When Recording Studio API is loaded, this gem registers member capability actions `:downloadable_download` (POST) and `:downloadable_package_status` (GET) on `:downloadable`. Both authorize through the request `AccessGrant` and `Authorization.authorize!`. Recording Studio API `required_role` is the global `Api.download_role` (`config.auth_roles` `:download`, default `:view`). A weaker per-type `auth_roles` value is refused by Recording Studio API before the handler runs. The handler then uses `RecordingStudio.capability_options(:downloadable, for: recording.recordable_type)` for the role. `:downloadable_download` honors the download gate and rate limit, then builds or queues the ZIP and returns package status. It does not return a download URL. `:downloadable_package_status` reads `downloadable_package`. Hosts still list those names in `capability_actions` on each recordable type API. Download log metrics on the API use `downloadable.view_logs`, the same Accessible check as Admin history.
 
+## Download notifications
+
+Recording Studio Notifications is optional at runtime. Downloadable does not depend on it. When that gem is loaded, Downloadable registers the root-scoped type `:downloadable_downloaded` with cadences `:individual`, `:daily`, and `:weekly` (default `:individual`). Default delivery is `:in_app`. Available channels are the channels registered with Notifications when Downloadable registers the type, so a host that registered `:email` or `:push` can enable those channels and daily or weekly rollups without registering `:downloadable_downloaded` again. Hosts that do not load Notifications keep the same download path.
+
+After `DownloadLog.record!` succeeds, the package request enqueues `NotifyDownloadJob` with the log id. Serving the ZIP does not wait on notify. A failed enqueue is reported the same way as a failed log insert, and the download still proceeds. Set `config.notifications_enabled = false` to skip the job.
+
+The job notifies actors who pass `downloadable.view_logs` on the downloaded recording. Default recipients come from `RecordingStudioAccessible.actors_with_access`. The downloader is left out, including when a host overrides the recipient list. Anonymous downloads still notify those actors. The idempotency key is `downloadable/download_log/:id`, scoped per recipient by Notifications.
+
+Title, body, params, and metadata name the item only (`Someone downloaded %{item}`). They do not include who downloaded, an email, an IP address, or download-gate metadata.
+
+The default URL is the recording's `download_logs` Admin screen, or `download_logs_rollup` when that is the registered screen. That screen still requires `downloadable.view_logs`. When `downloadable.stats` denies with `redirect_to`, opening the link follows `StatsScreenRedirect`. Set `config.notification_admin_surface` to build the path on another Admin surface.
+
+```ruby
+RecordingStudioDownloadable.configure do |config|
+  config.notifications_enabled = true
+  config.notification_admin_surface = :stats
+  config.notification_recipients = lambda do |download_log:, recording:|
+    RecordingStudioAccessible.actors_with_access(recording: recording, minimum_role: :edit).map(&:actor)
+  end
+  config.notification_url = lambda do |download_log:, recording:, recipient:|
+    "/admin/screens/download_logs?recording_id=#{recording.id}"
+  end
+end
+```
+
+This dummy pins Recording Studio Notifications `v0.27.0`. Notifications `0.27.1` and later need FlatPack `>= 0.2.33`. This dummy stays on FlatPack `v0.2.0`.
+
 ## MCP
 
 Recording Studio MCP is optional at runtime. Hosts that mount it pin `>= 0.45`, `< 0.46` (this dummy tests tag `v0.45.2`). Downloadable does not check that version itself. When MCP is loaded, API registration adds one named tool for each recordable that opted in with `RecordingStudio::Capabilities::Downloadable.to`. The name comes from `RecordingStudioMcp.tool_name(type, :download)`, which is `download_` plus that type's public name, with no Ruby namespace: a Press kit is `download_press_kit`. The label comes from `RecordingStudio.recordable_type_label`. The tool requests or builds the ZIP in the background and returns `state`, `ready`, `stale`, and `failed`. It does not return ZIP bytes or a URL. Fetch the file through the authorized package route when `ready` is true. A type that did not opt in, such as Folder in the dummy, gets no tool. There is no generic `download` tool and no Download type. Include the per-type names on the host MCP server, and `register_type` each of those recordables. The generic `capability_action` name is not registered for this action.
@@ -501,7 +528,7 @@ Example only — RecordingStudio_publishable v0.7.0 emits `published.recording_s
 6. List each download action in Accessible `config.action_audiences`.
 7. Opt each recordable in with `.to`.
 
-This dummy pins Recording Studio dummy GitHub tag `v7.9.1`, Accessible dummy GitHub tag `v0.58.0`, Trashable dummy GitHub tag `v1.3.0` (query-only; required by Accessible `>= 0.17`), Cache dummy GitHub tag `v0.8.0`, Logs dummy GitHub tag `v0.9.0`, Root Switchable dummy GitHub tag `v0.17.0`, Metrics dummy GitHub tag `v0.10.0` (required by Root Switchable `>= 0.7` and Attachable `>= 0.14`), Admin dummy GitHub tag `v2.20.0` (download history screen), Recording Studio API dummy GitHub tag `v1.21.3` (Moveable `v6.1.0`, Icons `v0.5.0`), Recording Studio MCP dummy GitHub tag `v0.45.2` (`>= 0.45`, `< 0.46`, optional at runtime), Oauth dummy GitHub tag `v0.26.0`, Site Settings dummy GitHub tag `v0.7.0`, FlatPack dummy GitHub tag `v0.2.0`, and Attachable `v0.34.0`.
+This dummy pins Recording Studio dummy GitHub tag `v7.9.1`, Accessible dummy GitHub tag `v0.58.0`, Trashable dummy GitHub tag `v1.3.0` (query-only; required by Accessible `>= 0.17`), Cache dummy GitHub tag `v0.8.0`, Logs dummy GitHub tag `v0.9.0`, Root Switchable dummy GitHub tag `v0.17.0`, Metrics dummy GitHub tag `v0.10.0` (required by Root Switchable `>= 0.7` and Attachable `>= 0.14`), Admin dummy GitHub tag `v2.20.0` (download history screen), Recording Studio API dummy GitHub tag `v1.21.3` (Moveable `v6.1.0`, Icons `v0.5.0`), Recording Studio MCP dummy GitHub tag `v0.45.2` (`>= 0.45`, `< 0.46`, optional at runtime), Recording Studio Notifications dummy GitHub tag `v0.27.5` (optional at runtime), Oauth dummy GitHub tag `v0.26.0`, Site Settings dummy GitHub tag `v0.7.0`, FlatPack dummy GitHub tag `v0.2.0`, and Attachable `v0.34.0`.
 
 ## Dummy app
 

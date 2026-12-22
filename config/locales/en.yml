@@ -50,3 +50,10 @@ en:
         concurrent_builds: "A download is already being built. Try again shortly."
         archive_too_large: "This download is too large to package."
         not_ready: "This download is not ready yet."
+      notifications:
+        downloaded:
+          label: "Download"
+          description: "When someone downloads this item."
+          title: "Someone downloaded %{item}"
+          body: "Open download history for %{item}."
+          trigger: "A download starts"

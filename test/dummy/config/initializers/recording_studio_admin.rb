@@ -19,11 +19,16 @@ RecordingStudioAdmin.configure do |config|
   # the admin root, so the current root has to be that same recording or
   # Admin refuses the page. Call Root Switchable directly: Admin's
   # current_root_recording method is this resolver, so calling it loops.
+  # A page-only editor can open no workspace, so Root Switchable falls back
+  # to the first listed root. That root is not this person's current
+  # workspace. Leave Admin's current root unset unless they can view it.
   config.current_root_recording_resolver = lambda do |context|
     if RecordingStudioDownloadable::Admin.site_request?(context)
       RecordingStudioAccessible.admin_root(context: context)
     elsif defined?(RecordingStudio::RootSwitchable)
-      RecordingStudio::RootSwitchable.current_root_recording
+      root = RecordingStudio::RootSwitchable.current_root_recording
+      actor = context.current_actor
+      root if root && actor && RecordingStudioAccessible.authorized?(actor: actor, recording: root, role: :view)
     end
   end
 end

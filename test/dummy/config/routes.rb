@@ -11,6 +11,9 @@ Rails.application.routes.draw do
   mount RecordingStudioApi::Engine, at: "/recording_studio_api"
   mount RecordingStudioOauth::Engine, at: "/recording_studio_oauth" if defined?(RecordingStudioOauth::Engine)
   mount RecordingStudioMcp::Engine, at: "/recording_studio_mcp" if defined?(RecordingStudioMcp::Engine)
+  if defined?(RecordingStudioNotifications::Engine)
+    mount RecordingStudioNotifications::Engine, at: "/recording_studio_notifications"
+  end
   mount RecordingStudioSiteSettings::Engine, at: "/recording_studio_site_settings" if defined?(RecordingStudioSiteSettings::Engine)
   recording_studio_admin_for :admin, at: "/admin"
   recording_studio_admin_for :stats, at: "/stats"

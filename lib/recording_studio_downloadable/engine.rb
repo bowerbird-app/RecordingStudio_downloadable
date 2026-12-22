@@ -218,6 +218,15 @@ module RecordingStudioDownloadable
       end
     end
 
+    initializer "recording_studio_downloadable.notifications",
+                after: "recording_studio_downloadable.load_config" do
+      next unless defined?(RecordingStudioNotifications)
+
+      config.to_prepare do
+        RecordingStudioDownloadable::Notifications.register!
+      end
+    end
+
     initializer "recording_studio_downloadable.admin",
                 after: "recording_studio_downloadable.load_config" do
       next unless defined?(RecordingStudioAdmin)

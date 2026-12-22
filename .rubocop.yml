@@ -13,6 +13,12 @@ Style/StringLiterals:
   Enabled: true
   EnforcedStyle: double_quotes
 
+# I18n templates use %{item}. Those tokens are not Ruby format strings.
+Style/FormatStringToken:
+  Exclude:
+    - 'lib/recording_studio_downloadable/copy.rb'
+    - 'test/locales_test.rb'
+
 Layout/LineLength:
   Max: 120
 
