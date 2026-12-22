@@ -20,6 +20,10 @@ gem "recording_studio_admin", "~> 2.20", github: "bowerbird-app/RecordingStudio_
 gem "recording_studio_api", "~> 1.21", github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.3"
 # Optional at runtime. Named tools need Recording Studio MCP >= 0.45, < 0.46.
 gem "recording_studio_mcp", ">= 0.45", "< 0.46", github: "bowerbird-app/RecordingStudio_MCP", tag: "v0.45.2"
+# Optional at runtime. Dummy pins 0.27.0 because 0.27.1+ requires FlatPack >= 0.2.33
+# and this dummy stays on FlatPack v0.2.0.
+gem "recording_studio_notifications", "~> 0.27.0",
+    github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.27.0"
 gem "recording_studio_oauth", "~> 0.26", github: "bowerbird-app/RecordingStudio_Oauth", tag: "v0.26.0"
 gem "recording_studio_site_settings", "~> 0.7", github: "bowerbird-app/RecordingStudio_site_settings", tag: "v0.7.0"
 # Required by recording_studio_api (not on RubyGems)

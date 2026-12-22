@@ -36,4 +36,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "rubyzip", ">= 2.3"
   # recording_studio_mcp stays optional. Hosts that load it get the named tools
   # from McpCopy. This gem does not depend on it.
+  # recording_studio_notifications stays optional. Hosts that load it get
+  # download notices. This gem does not depend on it.
 end

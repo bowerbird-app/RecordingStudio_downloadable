@@ -1,5 +1,15 @@
 # Upgrading Recording Studio Downloadable
 
+## Unreleased
+
+Download notifications are optional. Recording Studio Notifications is not a gemspec dependency. No Downloadable migration.
+
+1. Leave hosts that do not load Recording Studio Notifications as they are. The download path is unchanged.
+2. Hosts that want download notices add `recording_studio_notifications`, run its migrations, mount its engine, and set `actor_resolver` and `current_root_resolver`. Downloadable then registers `:downloadable_downloaded`.
+3. Set `config.notifications_enabled = false` to keep Notifications loaded and skip download notices.
+4. Override recipients with `config.notification_recipients` and the link with `config.notification_url`. The default link opens `download_logs` or `download_logs_rollup` on the Admin surface named by `config.notification_admin_surface`.
+5. This dummy pins Notifications `v0.27.0` because later tags need FlatPack `>= 0.2.33`.
+
 ## 0.18.0
 
 `0.18.0` adds download counts to the per-recording `downloads` section and makes history links follow the current Admin surface. No migration.

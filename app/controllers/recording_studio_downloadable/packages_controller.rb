@@ -73,7 +73,7 @@ module RecordingStudioDownloadable
 
     def log_authorized_download!(recording)
       gate = download_gate_for(recording)
-      DownloadLog.record!(
+      download_log = DownloadLog.record!(
         recording: recording,
         action: downloadable_action_for(recording),
         export_scope: downloadable_export_scope_for(recording),
@@ -87,8 +87,15 @@ module RecordingStudioDownloadable
           actor: current_downloadable_actor
         )
       )
+      enqueue_download_notification!(download_log)
     rescue StandardError => e
       report_download_log_failure(e)
+    end
+
+    def enqueue_download_notification!(download_log)
+      RecordingStudioDownloadable::Notifications.enqueue!(download_log)
+    rescue StandardError => e
+      report_download_notification_failure(e)
     end
 
     def download_gate_for(recording)
@@ -123,9 +130,17 @@ module RecordingStudioDownloadable
     end
 
     def report_download_log_failure(error)
+      report_downloadable_failure("download log insert failed", error)
+    end
+
+    def report_download_notification_failure(error)
+      report_downloadable_failure("download notification enqueue failed", error)
+    end
+
+    def report_downloadable_failure(message, error)
       if defined?(Rails) && Rails.respond_to?(:logger) && Rails.logger
         Rails.logger.error(
-          "[RecordingStudioDownloadable] download log insert failed: #{error.class}: #{error.message}"
+          "[RecordingStudioDownloadable] #{message}: #{error.class}: #{error.message}"
         )
       end
       return unless defined?(Rails.error) && Rails.error.respond_to?(:report)

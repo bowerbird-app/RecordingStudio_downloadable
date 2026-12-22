@@ -28,7 +28,9 @@ module RecordingStudioDownloadable
 
     TYPE_NAME = /\A[A-Z][A-Za-z0-9_]*(?:::[A-Z][A-Za-z0-9_]*)*\z/
 
-    attr_accessor :authorize_with, :cache, :max_zip_bytes, :max_concurrent_builds
+    attr_accessor :authorize_with, :cache, :max_zip_bytes, :max_concurrent_builds,
+                  :notifications_enabled, :notification_recipients, :notification_url,
+                  :notification_admin_surface
     attr_reader :hooks, :auth_roles, :rate_limits, :content_change_debounce, :skip_host_before_actions,
                 :access_denied_components, :download_gates, :layout, :history_recordable_types
 
@@ -41,7 +43,7 @@ module RecordingStudioDownloadable
       @max_concurrent_builds = 5
       @content_change_debounce = 45.seconds
       @skip_host_before_actions = DEFAULT_SKIP_HOST_BEFORE_ACTIONS.dup
-      @cache = nil
+      assign_notification_defaults
       assign_registries
     end
 
@@ -148,7 +150,15 @@ module RecordingStudioDownloadable
 
     private
 
+    def assign_notification_defaults
+      @notifications_enabled = true
+      @notification_recipients = nil
+      @notification_url = nil
+      @notification_admin_surface = nil
+    end
+
     def assign_registries
+      @cache = nil
       @access_denied_components = {}
       @download_gates = {}
       @layout = nil

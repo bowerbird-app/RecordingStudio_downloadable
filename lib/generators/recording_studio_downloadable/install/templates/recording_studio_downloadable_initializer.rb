@@ -32,4 +32,11 @@ RecordingStudioDownloadable.configure do |config|
   # RecordingStudio.register_gate("downloadable.stats", :plan) do |actor:, recording:, **|
   #   true
   # end
+
+  # Optional download notifications. Used only when Recording Studio
+  # Notifications is loaded. See README "Download notifications".
+  # config.notifications_enabled = true
+  # config.notification_recipients = ->(download_log:, recording:) { ... }
+  # config.notification_url = ->(download_log:, recording:, recipient:) { ... }
+  # config.notification_admin_surface = :admin
 end

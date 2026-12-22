@@ -50,7 +50,12 @@ class LocalesTest < ActiveSupport::TestCase
     "errors.rate_limited" => Copy::RATE_LIMITED,
     "errors.concurrent_builds" => Copy::CONCURRENT_BUILDS,
     "errors.archive_too_large" => Copy::ARCHIVE_TOO_LARGE,
-    "errors.not_ready" => Copy::NOT_READY_NOTICE
+    "errors.not_ready" => Copy::NOT_READY_NOTICE,
+    "notifications.downloaded.label" => Copy::NOTIFICATION_LABEL,
+    "notifications.downloaded.description" => Copy::NOTIFICATION_DESCRIPTION,
+    "notifications.downloaded.title" => Copy::NOTIFICATION_TITLE,
+    "notifications.downloaded.body" => Copy::NOTIFICATION_BODY,
+    "notifications.downloaded.trigger" => Copy::NOTIFICATION_TRIGGER
   }.freeze
 
   def setup
@@ -104,10 +109,12 @@ class LocalesTest < ActiveSupport::TestCase
   test "english downloadable keys resolve without missing translations" do
     I18n.with_locale(:en) do
       EXPECTED.each do |key, english|
-        assert_equal english, I18n.t("recording_studio.downloadable.#{key}", raise: true),
-                     "expected #{key} to resolve to #{english.inspect}"
-        assert_equal english, Copy.t(key, default: english),
-                     "expected Copy.t(#{key.inspect}) to resolve to #{english.inspect}"
+        interpolations = english.include?("%{item}") ? { item: "Launch notes" } : {}
+        expected = english.include?("%{item}") ? format(english, item: "Launch notes") : english
+        assert_equal expected, I18n.t("recording_studio.downloadable.#{key}", raise: true, **interpolations),
+                     "expected #{key} to resolve to #{expected.inspect}"
+        assert_equal expected, Copy.t(key, default: english, **interpolations),
+                     "expected Copy.t(#{key.inspect}) to resolve to #{expected.inspect}"
       end
     end
   end

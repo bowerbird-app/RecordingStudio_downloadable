@@ -30,6 +30,10 @@ gem "recording_studio_mcp", ">= 0.45", "< 0.46",
     github: "bowerbird-app/RecordingStudio_MCP", tag: "v0.45.2", require: false
 gem "recording_studio_moveable", "~> 6.1",
     github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.1.0", require: false
+# Optional at runtime. Dummy integration tests load this gem. 0.27.1+ needs
+# FlatPack >= 0.2.33; this repo stays on FlatPack v0.2.0.
+gem "recording_studio_notifications", "~> 0.27.0",
+    github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.27.0", require: false
 gem "recording_studio_oauth", "~> 0.26",
     github: "bowerbird-app/RecordingStudio_Oauth", tag: "v0.26.0", require: false
 gem "recording_studio_site_settings", "~> 0.7",

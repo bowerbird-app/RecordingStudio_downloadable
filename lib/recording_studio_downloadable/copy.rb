@@ -57,6 +57,12 @@ module RecordingStudioDownloadable
     CONCURRENT_BUILDS = "A download is already being built. Try again shortly."
     ARCHIVE_TOO_LARGE = "This download is too large to package."
 
+    NOTIFICATION_LABEL = "Download"
+    NOTIFICATION_DESCRIPTION = "When someone downloads this item."
+    NOTIFICATION_TITLE = "Someone downloaded %{item}"
+    NOTIFICATION_BODY = "Open download history for %{item}."
+    NOTIFICATION_TRIGGER = "A download starts"
+
     module_function
 
     def t(key, **)
