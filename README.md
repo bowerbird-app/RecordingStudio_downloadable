@@ -470,7 +470,7 @@ When Recording Studio API is loaded, this gem registers member capability action
 
 ## Download notifications
 
-Recording Studio Notifications is optional at runtime. Downloadable does not depend on it. When that gem is loaded, Downloadable registers the root-scoped type `:downloadable_downloaded` with cadences `:individual`, `:daily`, and `:weekly` (default `:individual`). Hosts that do not load Notifications keep the same download path.
+Recording Studio Notifications is optional at runtime. Downloadable does not depend on it. When that gem is loaded, Downloadable registers the root-scoped type `:downloadable_downloaded` with cadences `:individual`, `:daily`, and `:weekly` (default `:individual`). Default delivery is `:in_app`. Available channels are the channels registered with Notifications when Downloadable registers the type, so a host that registered `:email` or `:push` can enable those channels and daily or weekly rollups without registering `:downloadable_downloaded` again. Hosts that do not load Notifications keep the same download path.
 
 After `DownloadLog.record!` succeeds, the package request enqueues `NotifyDownloadJob` with the log id. Serving the ZIP does not wait on notify. A failed enqueue is reported the same way as a failed log insert, and the download still proceeds. Set `config.notifications_enabled = false` to skip the job.
 

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Optional Recording Studio Notifications integration. When that gem is loaded and `config.notifications_enabled` is true (the default), a successful download log enqueues `NotifyDownloadJob`. The job notifies actors who can view download history, skips the downloader, and uses the idempotency key `downloadable/download_log/:id`. Copy names the item only. The default link opens `download_logs` (or `download_logs_rollup` when that is the registered screen). Hosts override recipients and the URL with `config.notification_recipients` and `config.notification_url`. Recording Studio Notifications stays out of the gemspec.
+- Optional Recording Studio Notifications integration. When that gem is loaded and `config.notifications_enabled` is true (the default), a successful download log enqueues `NotifyDownloadJob`. The job notifies actors who can view download history, skips the downloader, and uses the idempotency key `downloadable/download_log/:id`. Copy names the item only. The default link opens `download_logs` (or `download_logs_rollup` when that is the registered screen). Hosts override recipients and the URL with `config.notification_recipients` and `config.notification_url`. Default delivery is in-app. Available channels follow the channels registered with Notifications. Recording Studio Notifications stays out of the gemspec.
 - Dummy and development lock `action_text-trix` 2.1.21, `crass` 1.0.10, and `rubyzip` 3.9.0 so Bundler Audit clears the December 2026 advisories.
 
 ### Fixed

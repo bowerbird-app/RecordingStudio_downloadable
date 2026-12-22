@@ -14,7 +14,6 @@ module RecordingStudioDownloadable
       sample_params: { item: "Launch notes" },
       icon: :arrow_down_tray,
       default_channels: [:in_app],
-      available_channels: [:in_app],
       allowed_cadences: %i[individual daily weekly],
       default_cadence: :individual,
       scope: :root
@@ -26,7 +25,7 @@ module RecordingStudioDownloadable
       return unless available?
       return if registered?
 
-      ::RecordingStudioNotifications.register_notification_type(TYPE, **TYPE_OPTIONS)
+      ::RecordingStudioNotifications.register_notification_type(TYPE, **type_options)
     end
 
     def enqueue!(download_log)
@@ -45,7 +44,7 @@ module RecordingStudioDownloadable
 
       register!
       NotificationRecipients.for_download(download_log, recording).each do |recipient|
-        notify_recipient!(download_log, recording, recipient)
+        ::RecordingStudioNotifications.notify(**notify_attributes(download_log, recording, recipient))
       end
     end
 
@@ -68,10 +67,8 @@ module RecordingStudioDownloadable
       NotificationHistory.url(recording, recipient)
     end
 
-    def notify_recipient!(download_log, recording, recipient)
-      without_resolved_actor do
-        ::RecordingStudioNotifications.notify(**notify_attributes(download_log, recording, recipient))
-      end
+    def type_options
+      TYPE_OPTIONS.merge(available_channels: registered_channels)
     end
 
     def notify_attributes(download_log, recording, recipient)
@@ -87,23 +84,14 @@ module RecordingStudioDownloadable
       }
     end
 
-    def without_resolved_actor
-      config = ::RecordingStudioNotifications.configuration
-      actor_resolver_mutex.synchronize do
-        previous = config.actor_resolver
-        config.actor_resolver = -> {}
-        yield
-      ensure
-        config.actor_resolver = previous
-      end
-    end
-
-    def actor_resolver_mutex
-      @actor_resolver_mutex ||= Mutex.new
-    end
-
     def registered?
       ::RecordingStudioNotifications.notification_types.registered?(TYPE)
+    end
+
+    def registered_channels
+      keys = ::RecordingStudioNotifications.channels.keys
+      keys |= [:in_app]
+      keys
     end
 
     def root_recording_for(recording)

@@ -13,5 +13,10 @@ class DownloadNotificationsWiringTest < ActionDispatch::IntegrationTest
     assert_equal :root, type.scope
     assert_equal %i[individual daily weekly], type.allowed_cadences
     assert_equal :individual, type.default_cadence
+    assert_equal [:in_app], type.default_channels
+    assert_includes type.available_channels, :in_app
+    RecordingStudioNotifications.channels.keys.each do |channel|
+      assert_includes type.available_channels, channel
+    end
   end
 end

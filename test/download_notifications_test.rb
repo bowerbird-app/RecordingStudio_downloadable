@@ -155,6 +155,19 @@ class DownloadNotificationsTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/billing"
   end
 
+  test "a registered email channel is allowed on downloadable_downloaded" do
+    register_email_channel!
+    type = RecordingStudioNotifications.notification_types[:downloadable_downloaded]
+    assert_equal [:in_app], type.default_channels
+    assert_includes type.available_channels, :in_app
+    assert_includes type.available_channels, :email
+
+    notification = notify_editor_by_email!
+    assert_equal ["email"], notification.deliveries.map(&:channel)
+    assert_equal({ "item" => @recording.name }, notification.params.stringify_keys)
+    refute_includes notification.params.to_s, @downloader.email
+  end
+
   test "enqueue failure does not block the zip" do
     perform_enqueued_jobs(only: RecordingStudioDownloadable::GeneratePackageJob) { @recording.downloadable_generate! }
 
@@ -174,10 +187,10 @@ class DownloadNotificationsTest < ActionDispatch::IntegrationTest
 
   def download_and_notify!
     perform_enqueued_jobs(only: RecordingStudioDownloadable::GeneratePackageJob) { @recording.downloadable_generate! }
-    perform_enqueued_jobs(only: RecordingStudioDownloadable::NotifyDownloadJob) do
-      get recording_studio_downloadable.recording_package_path(@recording)
-    end
+    get recording_studio_downloadable.recording_package_path(@recording)
     assert_response :redirect
+    Current.actor = nil if defined?(Current)
+    perform_enqueued_jobs(only: RecordingStudioDownloadable::NotifyDownloadJob)
   end
 
   def notifications_for_recording
@@ -191,6 +204,33 @@ class DownloadNotificationsTest < ActionDispatch::IntegrationTest
     return 0 unless defined?(RecordingStudioNotifications::Notification)
 
     RecordingStudioNotifications::Notification.where(notification_type: "downloadable_downloaded").count
+  end
+
+  def register_email_channel!
+    adapter = Object.new
+    adapter.define_singleton_method(:deliver) do |notification:, delivery:|
+      delivery.mark_delivered!
+      notification
+    end
+    adapter.define_singleton_method(:deliver_rollup) { |notifications:, **| notifications }
+    RecordingStudioNotifications.register_channel(:email, adapter)
+    RecordingStudioNotifications.register_notification_type(
+      :downloadable_downloaded,
+      **RecordingStudioDownloadable::Notifications.type_options
+    )
+  end
+
+  def notify_editor_by_email!
+    Current.actor = nil if defined?(Current)
+    RecordingStudioNotifications.notify(
+      notification_type: :downloadable_downloaded,
+      recipient: @editor,
+      recording: @recording,
+      root_recording: @recording,
+      params: { item: @recording.name },
+      channels: [:email],
+      idempotency_key: "downloadable/email/#{SecureRandom.hex(4)}"
+    )
   end
 
   def grant_role!(recording, actor, role)
