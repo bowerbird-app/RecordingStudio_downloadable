@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-22
+
 ### Added
 
 - Optional Recording Studio Notifications integration. When that gem is loaded and `config.notifications_enabled` is true (the default), a successful download log enqueues `NotifyDownloadJob`. The job notifies actors who can view download history, skips the downloader, and uses the idempotency key `downloadable/download_log/:id`. Copy names the item only. The default link opens `download_logs` (or `download_logs_rollup` when that is the registered screen). Hosts override recipients and the URL with `config.notification_recipients` and `config.notification_url`. Default delivery is in-app. Available channels follow the channels registered with Notifications. Recording Studio Notifications stays out of the gemspec.
@@ -15,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Dummy Admin treats Root Switchable's current root as unset when the actor cannot view that workspace. A page-only editor can open that page's download widgets when CI seeds leave Client Workspace as the fallback root.
+
+### Upgrade notes
+
+- Bump to `0.19.0`. There is no Downloadable migration.
+- Hosts that want download notices add `recording_studio_notifications`, run its migrations, mount its engine, and set `actor_resolver` and `current_root_resolver`. Register extra channels such as `:email` or `:push` before Downloadable registers `:downloadable_downloaded`.
+- Set `config.notifications_enabled = false` to keep Notifications loaded and skip download notices. Override recipients with `config.notification_recipients` and the link with `config.notification_url`.
 
 ## [0.18.0] - 2026-12-15
 
@@ -447,7 +455,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Direct Attachable file discovery, ZIP generation via Active Job, package persistence, and an authorized download route.
 - Authorization maps action `:download` to an Accessible role (default `:view`) the same way Attachable does.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.0...v0.16.1
