@@ -493,6 +493,31 @@ RecordingStudioDownloadable.configure do |config|
 end
 ```
 
+Hosts and domain gems can map a recordable type, a download action, or both to their own Notifications type. Each caller registers independently. Registering the same `recordable_type` and `action` pair again replaces that entry, so `to_prepare` is safe. A mapping that names both wins over a type-only mapping, and a type-only mapping wins over an action-only mapping. `notification_type` may be a callable that receives `download_log:` and `recording:` and returns a type or `nil`. A `nil` result falls through to the next mapping, then to `:downloadable_downloaded`.
+
+The domain gem still registers its Notifications type, including `category:`. Downloadable keeps recipient lookup, `NotifyDownloadJob`, URL resolution, and the `downloadable/download_log/:id` idempotency key. Delivery still sends `recording`, `root_recording`, and `params`. Custom types should declare `params: [:item]`. Downloadable sends only the params the resolved type declares.
+
+```ruby
+RecordingStudioNotifications.register_notification_type(
+  :asset_downloaded,
+  category: :assets,
+  label_key: "assets.notifications.downloaded.label",
+  title_key: "assets.notifications.downloaded.title",
+  body_key: "assets.notifications.downloaded.body",
+  trigger_key: "assets.notifications.downloaded.trigger",
+  params: [:item],
+  sample_params: { item: "Launch notes" },
+  scope: :root
+)
+
+RecordingStudioDownloadable.configure do |config|
+  config.register_download_notification_type(:asset_downloaded, recordable_type: "Document")
+  config.register_download_notification_type(:page_downloaded, recordable_type: "Page", action: :"pages.download")
+end
+```
+
+Set `config.register_fallback_notification_type = false` before Downloadable registers types when every downloadable type uses a custom mapping. Downloadable then skips `:downloadable_downloaded`, so that type does not appear in notification settings. An unmapped download, or a mapped type that is not registered, skips delivery and does not raise.
+
 This dummy pins Recording Studio Notifications `v0.27.0`. Notifications `0.27.1` and later need FlatPack `>= 0.2.33`. This dummy stays on FlatPack `v0.2.0`.
 
 ## MCP

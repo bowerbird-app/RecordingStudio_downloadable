@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Additive download notification type mappings. Hosts and domain gems call `config.register_download_notification_type` with `recordable_type:`, `action:`, or both. Separate callers do not overwrite each other. Registering the same key again replaces that entry. Unmapped downloads still use `:downloadable_downloaded`. Set `config.register_fallback_notification_type = false` to skip registering the generic type. Downloadable still owns recipients, `NotifyDownloadJob`, URL resolution, and the idempotency key.
+- Dummy locks `bootsnap` 1.27.1, `kamal` 2.13.0, and `rdoc` 8.2.0 so Bundler Audit clears the December 2026 advisories.
+
+### Upgrade notes
+
+- No Downloadable migration. Hosts that configure nothing keep `:downloadable_downloaded`.
+- Register a custom Notifications type in the domain gem, then map it with `config.register_download_notification_type`. Custom types should declare `params: [:item]`.
+- Set `config.register_fallback_notification_type = false` only when every downloadable type has its own mapping.
+
 ## [0.19.0] - 2026-12-22
 
 ### Added

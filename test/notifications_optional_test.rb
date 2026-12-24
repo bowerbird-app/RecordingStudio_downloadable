@@ -27,5 +27,7 @@ class NotificationsOptionalTest < Minitest::Test
     assert_nil configuration.notification_recipients
     assert_nil configuration.notification_url
     assert_nil configuration.notification_admin_surface
+    assert_equal true, configuration.register_fallback_notification_type
+    assert_empty configuration.download_notification_types
   end
 end
