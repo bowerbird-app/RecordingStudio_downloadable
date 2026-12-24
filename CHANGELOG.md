@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-24
+
 ### Added
 
 - Additive download notification type mappings. Hosts and domain gems call `config.register_download_notification_type` with `recordable_type:`, `action:`, or both. Separate callers do not overwrite each other. Registering the same key again replaces that entry. Unmapped downloads still use `:downloadable_downloaded`. Set `config.register_fallback_notification_type = false` to skip registering the generic type. Downloadable still owns recipients, `NotifyDownloadJob`, URL resolution, and the idempotency key.
@@ -14,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade notes
 
-- No Downloadable migration. Hosts that configure nothing keep `:downloadable_downloaded`.
+- Bump to `0.20.0`. There is no Downloadable migration.
+- Hosts that configure nothing keep `:downloadable_downloaded`.
 - Register a custom Notifications type in the domain gem, then map it with `config.register_download_notification_type`. Custom types should declare `params: [:item]`.
 - Set `config.register_fallback_notification_type = false` only when every downloadable type has its own mapping.
 
@@ -466,7 +469,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Direct Attachable file discovery, ZIP generation via Active Job, package persistence, and an authorized download route.
 - Authorization maps action `:download` to an Accessible role (default `:view`) the same way Attachable does.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.16.1...v0.17.0
