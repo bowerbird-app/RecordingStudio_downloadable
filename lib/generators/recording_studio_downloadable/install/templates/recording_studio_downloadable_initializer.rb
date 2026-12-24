@@ -39,4 +39,6 @@ RecordingStudioDownloadable.configure do |config|
   # config.notification_recipients = ->(download_log:, recording:) { ... }
   # config.notification_url = ->(download_log:, recording:, recipient:) { ... }
   # config.notification_admin_surface = :admin
+  # config.register_fallback_notification_type = true
+  # config.register_download_notification_type(:asset_downloaded, recordable_type: "Document")
 end

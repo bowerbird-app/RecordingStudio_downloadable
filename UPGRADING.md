@@ -1,5 +1,14 @@
 # Upgrading Recording Studio Downloadable
 
+## Unreleased
+
+This change maps download notifications to custom types. No Downloadable migration. Hosts that configure nothing keep `:downloadable_downloaded`.
+
+1. Leave existing `notifications_enabled`, `notification_recipients`, `notification_url`, and `notification_admin_surface` as they are.
+2. A domain gem registers its own Notifications type, including `category:`, then calls `config.register_download_notification_type` with `recordable_type:`, `action:`, or both. Separate gems can register different keys. Registering the same key again replaces that entry.
+3. Custom types should declare `params: [:item]`. Downloadable still sends `recording`, `root_recording`, the resolved URL, and `downloadable/download_log/:id`.
+4. Set `config.register_fallback_notification_type = false` before types register when every downloadable type has a custom mapping. Unmapped downloads then skip delivery. A mapped type that is not registered also skips delivery.
+
 ## 0.19.0
 
 `0.19.0` adds optional download notifications. Recording Studio Notifications is not a gemspec dependency. No Downloadable migration.

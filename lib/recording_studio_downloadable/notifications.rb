@@ -23,6 +23,7 @@ module RecordingStudioDownloadable
 
     def register!
       return unless available?
+      return unless fallback_enabled?
       return if registered?
 
       ::RecordingStudioNotifications.register_notification_type(TYPE, **type_options)
@@ -42,10 +43,7 @@ module RecordingStudioDownloadable
       recording = download_log&.recording
       return if recording.nil?
 
-      register!
-      NotificationRecipients.for_download(download_log, recording).each do |recipient|
-        ::RecordingStudioNotifications.notify(**notify_attributes(download_log, recording, recipient))
-      end
+      notify_download!(download_log, recording)
     end
 
     def active?
@@ -71,13 +69,13 @@ module RecordingStudioDownloadable
       TYPE_OPTIONS.merge(available_channels: registered_channels)
     end
 
-    def notify_attributes(download_log, recording, recipient)
+    def notify_attributes(download_log, recording, recipient, notification_type = TYPE)
       {
-        notification_type: TYPE,
+        notification_type: notification_type,
         recipient: recipient,
         recording: recording,
         root_recording: root_recording_for(recording),
-        params: { item: item_name(recording) },
+        params: notification_params(notification_type, recording),
         url: url_for(download_log: download_log, recording: recording, recipient: recipient),
         metadata: {},
         idempotency_key: "#{IDEMPOTENCY_PREFIX}/#{download_log.id}"
@@ -85,7 +83,47 @@ module RecordingStudioDownloadable
     end
 
     def registered?
-      ::RecordingStudioNotifications.notification_types.registered?(TYPE)
+      type_registered?(TYPE)
+    end
+
+    def notify_download!(download_log, recording)
+      register!
+      notification_type = notification_type_for(download_log, recording)
+      return unless deliverable_type?(notification_type)
+
+      NotificationRecipients.for_download(download_log, recording).each do |recipient|
+        ::RecordingStudioNotifications.notify(
+          **notify_attributes(download_log, recording, recipient, notification_type)
+        )
+      end
+    end
+
+    def fallback_enabled?
+      RecordingStudioDownloadable.configuration.register_fallback_notification_type
+    end
+
+    def notification_type_for(download_log, recording)
+      RecordingStudioDownloadable.configuration.notification_type_for(
+        download_log: download_log,
+        recording: recording
+      )
+    end
+
+    def type_registered?(notification_type)
+      ::RecordingStudioNotifications.notification_types.registered?(notification_type)
+    end
+
+    def deliverable_type?(notification_type)
+      notification_type.present? && type_registered?(notification_type)
+    end
+
+    def notification_params(notification_type, recording)
+      payload = { item: item_name(recording) }
+      definition = ::RecordingStudioNotifications.notification_types[notification_type]
+      return payload unless definition
+
+      declared = Array(definition.params).map(&:to_sym)
+      payload.slice(*declared)
     end
 
     def registered_channels

@@ -18,5 +18,6 @@ class DownloadNotificationsWiringTest < ActionDispatch::IntegrationTest
     RecordingStudioNotifications.channels.keys.each do |channel|
       assert_includes type.available_channels, channel
     end
+    assert_equal true, RecordingStudioDownloadable.configuration.register_fallback_notification_type
   end
 end

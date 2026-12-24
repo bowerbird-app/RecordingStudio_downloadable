@@ -30,9 +30,10 @@ module RecordingStudioDownloadable
 
     attr_accessor :authorize_with, :cache, :max_zip_bytes, :max_concurrent_builds,
                   :notifications_enabled, :notification_recipients, :notification_url,
-                  :notification_admin_surface
+                  :notification_admin_surface, :register_fallback_notification_type
     attr_reader :hooks, :auth_roles, :rate_limits, :content_change_debounce, :skip_host_before_actions,
-                :access_denied_components, :download_gates, :layout, :history_recordable_types
+                :access_denied_components, :download_gates, :layout, :history_recordable_types,
+                :download_notification_types
 
     def initialize
       @hooks = RecordingStudio::Hooks.new
@@ -79,6 +80,25 @@ module RecordingStudioDownloadable
       return if action.blank?
 
       download_gates[action.to_sym]
+    end
+
+    def register_download_notification_type(notification_type, recordable_type: nil, action: nil)
+      raise ArgumentError, "notification_type is required" if notification_type.nil?
+
+      stored = store_notification_type(notification_type)
+      type_name = normalize_optional_recordable_type(recordable_type)
+      action_name = normalize_optional_action(action)
+      raise ArgumentError, "recordable_type or action is required" if type_name.nil? && action_name.nil?
+
+      download_notification_types[[type_name, action_name]] = stored
+    end
+
+    def notification_type_for(download_log:, recording:)
+      mapped = mapped_notification_type_for(download_log: download_log, recording: recording)
+      return mapped if mapped
+      return RecordingStudioDownloadable::Notifications::TYPE if register_fallback_notification_type
+
+      nil
     end
 
     def auth_roles=(roles)
@@ -155,6 +175,7 @@ module RecordingStudioDownloadable
       @notification_recipients = nil
       @notification_url = nil
       @notification_admin_surface = nil
+      @register_fallback_notification_type = true
     end
 
     def assign_registries
@@ -163,6 +184,7 @@ module RecordingStudioDownloadable
       @download_gates = {}
       @layout = nil
       @history_recordable_types = nil
+      @download_notification_types = {}
     end
 
     def default_auth_roles
@@ -189,6 +211,60 @@ module RecordingStudioDownloadable
 
     def history_type_name(type)
       type.is_a?(Class) ? type.name.to_s : type.to_s.strip
+    end
+
+    def store_notification_type(notification_type)
+      return notification_type if notification_type.respond_to?(:call)
+
+      name = notification_type.to_s.strip
+      raise ArgumentError, "notification_type is required" if name.blank?
+
+      name.to_sym
+    end
+
+    def normalize_optional_recordable_type(type)
+      return if type.nil?
+
+      name = history_type_name(type)
+      return if name.blank?
+      raise ArgumentError, "recordable_type #{name.inspect} is invalid" unless name.match?(TYPE_NAME)
+
+      name
+    end
+
+    def normalize_optional_action(action)
+      return if action.nil?
+
+      name = action.to_s.strip
+      name.presence
+    end
+
+    def mapped_notification_type_for(download_log:, recording:)
+      mapping_keys_for(recording&.recordable_type.presence, download_log&.action.presence).each do |key|
+        next unless download_notification_types.key?(key)
+
+        resolved = resolve_mapped_notification_type(
+          download_notification_types[key], download_log: download_log, recording: recording
+        )
+        return resolved if resolved
+      end
+      nil
+    end
+
+    def mapping_keys_for(type_name, action_name)
+      keys = []
+      keys << [type_name, action_name] if type_name && action_name
+      keys << [type_name, nil] if type_name
+      keys << [nil, action_name] if action_name
+      keys
+    end
+
+    def resolve_mapped_notification_type(value, download_log:, recording:)
+      resolved = value.respond_to?(:call) ? value.call(download_log: download_log, recording: recording) : value
+      return if resolved.nil?
+
+      name = resolved.to_s.strip
+      name.present? ? name.to_sym : nil
     end
 
     def normalize_rate_limits(value)

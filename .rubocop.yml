@@ -37,6 +37,7 @@ Metrics/ModuleLength:
     - 'test/**/*'
     - 'lib/recording_studio/capabilities/downloadable.rb'
     - 'lib/recording_studio_downloadable/authorization.rb'
+    - 'lib/recording_studio_downloadable/notifications.rb'
     - 'app/helpers/recording_studio_downloadable/application_helper.rb'
 
 Metrics/MethodLength:
