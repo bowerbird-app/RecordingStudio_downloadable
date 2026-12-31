@@ -1,5 +1,15 @@
 # Upgrading Recording Studio Downloadable
 
+## 0.21.0
+
+`0.21.0` moves development and dummy GitHub tags to the 31 Dec 2026 Recording Studio set. Gemspec floors stay the same. There is no Downloadable migration.
+
+1. Pin `recording_studio_downloadable` to `0.21.0`.
+2. Development and the dummy pin Recording Studio `v7.17.0` (`~> 7.17`), FlatPack `v0.5.42` (`~> 0.5`), Accessible `v0.71.0` (`~> 0.71`), Attachable `v0.50.0` (`~> 0.50`), Cache `v0.11.0` (`~> 0.11`), Logs `v0.10.0` (`~> 0.10`), Metrics `v0.12.0` (`~> 0.12`), Trashable `v1.4.0` (`~> 1.4`), API `v1.34.0` (`~> 1.34`), Admin `v2.35.0` (`~> 2.35`), Orderable `v0.13.0` (`~> 0.13`), Icons `v0.6.0` (`~> 0.6`), MCP `v0.58.0` (`~> 0.58`), Moveable `v6.2.0` (`~> 6.2`), Notifications `v0.33.0` (`~> 0.33`), Oauth `v0.30.0` (`~> 0.30`), and Site Settings `v0.7.1` (`~> 0.7`). The dummy also pins Root Switchable `v0.23.0` (`~> 0.23`).
+3. Hosts that load Admin `2.33` or later add Orderable, run its migrations, add `AdminHomeWidget`, and include `RecordingStudio::Capabilities::Orderable.to(allows: ["AdminHomeWidget"])` on the admin root. Trashable `trash_root` and `purge_at` stay required because removing a home widget trashes it.
+4. Hosts on API `1.26` or later set `config.root_type` on the public API. This dummy uses `"Workspace"`. Remove `api_management_authorization_required`.
+5. Dummy Puma is `~> 8.2`. Development Puma is `~> 8.2`. Ruby stays `3.3.14`.
+
 ## 0.20.0
 
 `0.20.0` maps download notifications to custom types. No Downloadable migration. Hosts that configure nothing keep `:downloadable_downloaded`.

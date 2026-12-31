@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioDownloadableTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.20.0", ::RecordingStudioDownloadable::VERSION
+    assert_equal "0.21.0", ::RecordingStudioDownloadable::VERSION
   end
 
   def test_engine_exists
@@ -54,42 +54,46 @@ class RecordingStudioDownloadableTest < Minitest::Test
 
     root_gemfile = File.read(File.expand_path("../Gemfile", __dir__))
     [
-      ["recording_studio", "~> 7.9", "RecordingStudio", "v7.9.1"],
-      ["recording_studio_accessible", "~> 0.58", "RecordingStudio_accessible", "v0.58.0"],
-      ["recording_studio_attachable", "~> 0.34", "RecordingStudio_attachable", "v0.34.0"],
-      ["recording_studio_cache", "~> 0.8", "RecordingStudio_cache", "v0.8.0"],
-      ["recording_studio_logs", "~> 0.9", "RecordingStudio_logs", "v0.9.0"],
-      ["recording_studio_metrics", "~> 0.10", "RecordingStudio_metrics", "v0.10.0"],
-      ["recording_studio_trashable", "~> 1.3", "RecordingStudio_trashable", "v1.3.0", true],
-      ["recording_studio_api", "~> 1.21", "RecordingStudio_api", "v1.21.3", true],
-      ["recording_studio_mcp", ">= 0.45\", \"< 0.46", "RecordingStudio_MCP", "v0.45.2", true],
-      ["recording_studio_oauth", "~> 0.26", "RecordingStudio_Oauth", "v0.26.0", true],
-      ["recording_studio_site_settings", "~> 0.7", "RecordingStudio_site_settings", "v0.7.0", true],
-      ["recording_studio_admin", "~> 2.20", "RecordingStudio_admin", "v2.20.0", true],
-      ["recording_studio_icons", "~> 0.5", "RecordingStudio_icons", "v0.5.0", true],
-      ["recording_studio_moveable", "~> 6.1", "RecordingStudio_moveable", "v6.1.0", true],
-      ["flat_pack", "~> 0.2", "flatpack", "v0.2.0"]
+      ["recording_studio", "~> 7.17", "RecordingStudio", "v7.17.0"],
+      ["recording_studio_accessible", "~> 0.71", "RecordingStudio_accessible", "v0.71.0"],
+      ["recording_studio_attachable", "~> 0.50", "RecordingStudio_attachable", "v0.50.0"],
+      ["recording_studio_cache", "~> 0.11", "RecordingStudio_cache", "v0.11.0"],
+      ["recording_studio_logs", "~> 0.10", "RecordingStudio_logs", "v0.10.0"],
+      ["recording_studio_metrics", "~> 0.12", "RecordingStudio_metrics", "v0.12.0"],
+      ["recording_studio_trashable", "~> 1.4", "RecordingStudio_trashable", "v1.4.0", true],
+      ["recording_studio_api", "~> 1.34", "RecordingStudio_api", "v1.34.0", true],
+      ["recording_studio_mcp", "~> 0.58", "RecordingStudio_MCP", "v0.58.0", true],
+      ["recording_studio_oauth", "~> 0.30", "RecordingStudio_Oauth", "v0.30.0", true],
+      ["recording_studio_site_settings", "~> 0.7", "RecordingStudio_site_settings", "v0.7.1", true],
+      ["recording_studio_admin", "~> 2.35", "RecordingStudio_admin", "v2.35.0", true],
+      ["recording_studio_orderable", "~> 0.13", "RecordingStudio_orderable", "v0.13.0", true],
+      ["recording_studio_icons", "~> 0.6", "RecordingStudio_icons", "v0.6.0", true],
+      ["recording_studio_moveable", "~> 6.2", "RecordingStudio_moveable", "v6.2.0", true],
+      ["recording_studio_notifications", "~> 0.33", "RecordingStudio_notifications", "v0.33.0", true],
+      ["flat_pack", "~> 0.5", "flatpack", "v0.5.42"]
     ].each do |gem_name, constraint, repo, tag, require_false|
       assert_github_pin(root_gemfile, gem: gem_name, constraint: constraint, repo: repo, tag: tag,
                                       require_false: require_false)
     end
     [
-      ["recording_studio", "~> 7.9", "RecordingStudio", "v7.9.1"],
-      ["recording_studio_accessible", "~> 0.58", "RecordingStudio_accessible", "v0.58.0"],
-      ["recording_studio_attachable", "~> 0.34", "RecordingStudio_attachable", "v0.34.0"],
-      ["recording_studio_cache", "~> 0.8", "RecordingStudio_cache", "v0.8.0"],
-      ["recording_studio_logs", "~> 0.9", "RecordingStudio_logs", "v0.9.0"],
-      ["recording_studio_root_switchable", "~> 0.17", "RecordingStudio_root_switchable", "v0.17.0"],
-      ["recording_studio_metrics", "~> 0.10", "RecordingStudio_metrics", "v0.10.0"],
-      ["recording_studio_admin", "~> 2.20", "RecordingStudio_admin", "v2.20.0"],
-      ["recording_studio_api", "~> 1.21", "RecordingStudio_api", "v1.21.3"],
-      ["recording_studio_mcp", ">= 0.45\", \"< 0.46", "RecordingStudio_MCP", "v0.45.2"],
-      ["recording_studio_oauth", "~> 0.26", "RecordingStudio_Oauth", "v0.26.0"],
-      ["recording_studio_site_settings", "~> 0.7", "RecordingStudio_site_settings", "v0.7.0"],
-      ["recording_studio_moveable", "~> 6.1", "RecordingStudio_moveable", "v6.1.0"],
-      ["recording_studio_icons", "~> 0.5", "RecordingStudio_icons", "v0.5.0"],
-      ["recording_studio_trashable", "~> 1.3", "RecordingStudio_trashable", "v1.3.0", true],
-      ["flat_pack", "~> 0.2", "flatpack", "v0.2.0"]
+      ["recording_studio", "~> 7.17", "RecordingStudio", "v7.17.0"],
+      ["recording_studio_accessible", "~> 0.71", "RecordingStudio_accessible", "v0.71.0"],
+      ["recording_studio_attachable", "~> 0.50", "RecordingStudio_attachable", "v0.50.0"],
+      ["recording_studio_cache", "~> 0.11", "RecordingStudio_cache", "v0.11.0"],
+      ["recording_studio_logs", "~> 0.10", "RecordingStudio_logs", "v0.10.0"],
+      ["recording_studio_root_switchable", "~> 0.23", "RecordingStudio_root_switchable", "v0.23.0"],
+      ["recording_studio_metrics", "~> 0.12", "RecordingStudio_metrics", "v0.12.0"],
+      ["recording_studio_admin", "~> 2.35", "RecordingStudio_admin", "v2.35.0"],
+      ["recording_studio_orderable", "~> 0.13", "RecordingStudio_orderable", "v0.13.0"],
+      ["recording_studio_api", "~> 1.34", "RecordingStudio_api", "v1.34.0"],
+      ["recording_studio_mcp", "~> 0.58", "RecordingStudio_MCP", "v0.58.0"],
+      ["recording_studio_oauth", "~> 0.30", "RecordingStudio_Oauth", "v0.30.0"],
+      ["recording_studio_site_settings", "~> 0.7", "RecordingStudio_site_settings", "v0.7.1"],
+      ["recording_studio_moveable", "~> 6.2", "RecordingStudio_moveable", "v6.2.0"],
+      ["recording_studio_icons", "~> 0.6", "RecordingStudio_icons", "v0.6.0"],
+      ["recording_studio_notifications", "~> 0.33", "RecordingStudio_notifications", "v0.33.0"],
+      ["recording_studio_trashable", "~> 1.4", "RecordingStudio_trashable", "v1.4.0", true],
+      ["flat_pack", "~> 0.5", "flatpack", "v0.5.42"]
     ].each do |gem_name, constraint, repo, tag, require_false|
       assert_github_pin(gemfile, gem: gem_name, constraint: constraint, repo: repo, tag: tag,
                                  require_false: require_false)
@@ -100,9 +104,6 @@ class RecordingStudioDownloadableTest < Minitest::Test
     refute_includes gemfile, 'tag: "v4.4.0"'
     refute_includes gemfile, 'tag: "v4.3.0"'
     refute_includes gemfile, 'tag: "v0.22.0"'
-    refute_includes gemfile, 'tag: "v0.13.0"'
-    refute_includes gemfile, 'tag: "v0.12.0"'
-    refute_includes gemfile, 'tag: "v0.11.0"'
     refute_includes gemfile, 'tag: "v0.11.1"'
     refute_includes gemfile, 'tag: "v0.6.3"'
     refute_includes gemfile, 'tag: "v0.6.1"'
@@ -111,7 +112,6 @@ class RecordingStudioDownloadableTest < Minitest::Test
     refute_includes gemfile, 'tag: "v4.1.0"'
     refute_includes gemfile, 'tag: "v0.1.356"'
     refute_includes gemfile, 'tag: "v0.1.341"'
-    refute_includes gemfile, 'tag: "v0.7.1"'
     refute_includes gemfile, 'tag: "v0.9.1"'
     refute_includes gemfile, 'tag: "v0.4.3"'
     refute_includes gemfile, 'tag: "v0.1.198"'
@@ -374,30 +374,28 @@ class RecordingStudioDownloadableTest < Minitest::Test
     readme = File.read(File.expand_path("../README.md", __dir__))
 
     assert_includes readme, "RecordingStudio"
-    assert_includes readme, "dummy GitHub tag `v7.9.1`"
+    assert_includes readme, "dummy GitHub tag `v7.17.0`"
     assert_includes readme, 'RecordingStudio.register_gate("downloadable.stats"'
     assert_includes readme, "RecordingStudioStripe::Billing.for_recording(recording).unlocked?(:download_stats)"
-    assert_includes readme, "dummy GitHub tag `v0.2.0`"
-    assert_includes readme, "dummy GitHub tag `v0.58.0`"
-    assert_includes readme, "dummy GitHub tag `v1.3.0`"
-    assert_includes readme, "dummy GitHub tag `v0.17.0`"
-    assert_includes readme, "dummy GitHub tag `v0.8.0`"
-    assert_includes readme, "Attachable `v0.34.0`"
-    assert_includes readme, "dummy GitHub tag `v0.9.0`"
+    assert_includes readme, "dummy GitHub tag `v0.5.42`"
+    assert_includes readme, "dummy GitHub tag `v0.71.0`"
+    assert_includes readme, "dummy GitHub tag `v1.4.0`"
+    assert_includes readme, "dummy GitHub tag `v0.23.0`"
+    assert_includes readme, "dummy GitHub tag `v0.11.0`"
+    assert_includes readme, "Attachable `v0.50.0`"
     assert_includes readme, "dummy GitHub tag `v0.10.0`"
-    assert_includes readme, "Cache to `v0.8.0`"
-    assert_includes readme, "dummy GitHub tag `v1.21.3`"
-    assert_includes readme, "dummy GitHub tag `v0.45.2`"
+    assert_includes readme, "dummy GitHub tag `v0.12.0`"
+    assert_includes readme, "Cache dummy GitHub tag `v0.11.0`"
+    assert_includes readme, "dummy GitHub tag `v1.34.0`"
+    assert_includes readme, "dummy GitHub tag `v0.58.0`"
     assert_includes readme, "download_press_kit"
-    assert_includes readme, ">= 0.45"
-    assert_includes readme, "Moveable `v6.1.0`"
-    assert_includes readme, "Icons `v0.5.0`"
+    assert_includes readme, "~> 0.58"
+    assert_includes readme, "Moveable `v6.2.0`"
+    assert_includes readme, "Icons `v0.6.0`"
     refute_includes readme, "dummy GitHub tag `v4.5.0`"
     refute_includes readme, "dummy GitHub tag `v4.4.0`"
     refute_includes readme, "dummy GitHub tag `v4.3.0`"
     refute_includes readme, "dummy GitHub tag `v0.22.0`"
-    refute_includes readme, "dummy GitHub tag `v0.12.0`"
-    refute_includes readme, "dummy GitHub tag `v0.11.0`"
     refute_includes readme, "dummy GitHub tag `v0.5.1`"
     refute_includes readme, "dummy GitHub tag `v0.6.3`"
     refute_includes readme, "dummy GitHub tag `v0.6.1`"
@@ -408,7 +406,6 @@ class RecordingStudioDownloadableTest < Minitest::Test
     refute_includes readme, "Attachable `v0.13.0`"
     refute_includes readme, "v0.1.198"
     refute_includes readme, "v0.11.1"
-    refute_includes readme, "v0.7.1"
     refute_includes readme, "v0.1.177"
     refute_includes readme, "v0.9.1"
     refute_includes readme, "Cache to `v0.5.0`"
@@ -444,7 +441,7 @@ class RecordingStudioDownloadableTest < Minitest::Test
     assert_includes readme, "[a-z0-9_]{1,40}"
     assert_includes readme, "MetricsRegistration.context_for"
     assert_includes readme, "recording_studio_logs:migrations"
-    assert_includes readme, "Logs dummy GitHub tag `v0.9.0`"
+    assert_includes readme, "Logs dummy GitHub tag `v0.10.0`"
     assert_includes readme, ">= 0.8.0"
     assert_includes readme, "ImageArchivesController"
     refute_includes readme, "Non-granted actors never enqueue"

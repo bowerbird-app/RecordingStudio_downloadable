@@ -82,7 +82,7 @@ class SiteDownloadsAdminTest < ActionDispatch::IntegrationTest
     assert_response :success
     north_count = RecordingStudioDownloadable::DownloadLog.where(recording_id: @north.id, occurred_at: widget_current_range).count
     assert_includes response.body, @north.recordable.name
-    assert_includes response.body, %(class="flex-shrink-0 ml-2">#{north_count}<)
+    assert_includes response.body, %(class="flat-pack-list-item-trailing flex-shrink-0 ml-2">#{north_count}<)
     assert_includes response.body, "item=#{@north.id}"
     refute_includes response.body, "recording_id="
   end

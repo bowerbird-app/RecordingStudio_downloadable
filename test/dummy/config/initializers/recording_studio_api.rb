@@ -10,7 +10,7 @@ RecordingStudioApi.configure do |config|
   config.rate_limit_api_pre_auth_enabled = false
   config.rate_limit_api_enabled = false
   config.rate_limit_fail_closed = false
-  config.api_management_authorization_required = false
+  config.root_type = "Workspace"
 end
 
 RecordingStudioApi.register_recordable_type_api(
@@ -18,7 +18,7 @@ RecordingStudioApi.register_recordable_type_api(
   operations: %i[index show],
   capability_actions: %i[downloadable_download downloadable_package_status],
   serializer: ->(workspace, **) { { name: workspace.name } },
-  output_keys: %i[name]
+  output_keys: { name: { type: :string } }
 )
 
 # Page and Press kit opted into Downloadable. The named tools need them on the API.
@@ -28,12 +28,12 @@ RecordingStudioApi.register_recordable_type_api(
   operations: [],
   capability_actions: %i[downloadable_download downloadable_package_status],
   serializer: ->(page, **) { { title: page.title } },
-  output_keys: %i[title]
+  output_keys: { title: { type: :string } }
 )
 RecordingStudioApi.register_recordable_type_api(
   "PressKit",
   operations: [],
   capability_actions: %i[downloadable_download downloadable_package_status],
   serializer: ->(press_kit, **) { { name: press_kit.name } },
-  output_keys: %i[name]
+  output_keys: { name: { type: :string } }
 )

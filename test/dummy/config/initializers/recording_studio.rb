@@ -8,6 +8,7 @@ RecordingStudio.configure do |config|
     "Page",
     "PressKit",
     "AdminRoot",
+    "AdminHomeWidget",
     "RecordingStudioAttachable::Attachment",
     "RecordingStudio::Access",
     "RecordingStudio::AccessConstraint",
