@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-31
+
+### Changed
+
+- Development and dummy GitHub tags move to Recording Studio `v7.17.0` (`~> 7.17`), FlatPack `v0.5.42` (`~> 0.5`), Accessible `v0.71.0` (`~> 0.71`), Attachable `v0.50.0` (`~> 0.50`), Cache `v0.11.0` (`~> 0.11`), Logs `v0.10.0` (`~> 0.10`), Metrics `v0.12.0` (`~> 0.12`), Trashable `v1.4.0` (`~> 1.4`), API `v1.34.0` (`~> 1.34`), Admin `v2.35.0` (`~> 2.35`), Icons `v0.6.0` (`~> 0.6`), MCP `v0.58.0` (`~> 0.58`), Moveable `v6.2.0` (`~> 6.2`), Notifications `v0.33.0` (`~> 0.33`), Oauth `v0.30.0` (`~> 0.30`), and Site Settings `v0.7.1` (`~> 0.7`). The dummy also pins Root Switchable `v0.23.0` (`~> 0.23`). Admin needs Orderable, so development and the dummy pin Orderable `v0.13.0` (`~> 0.13`). Gemspec floors stay the same, so runtime dependency floors do not change. These pins are development and test dependencies.
+- Development and dummy Puma pins loosen from the exact `8.1.2` pin to `~> 8.2` so the lockfiles can take Puma `8.2.1` or later.
+- Security: lockfile-only dependency updates (root: `debug` 1.11.1 → 1.13.3, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.1.2 → 8.2.1, `rdoc` 8.1.0 → 8.2.0, `simplecov` 1.3.2 → 1.3.3; dummy: `debug` 1.11.1 → 1.13.3, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.1.2 → 8.2.1).
+
+### Upgrade notes
+
+- Bump to `0.21.0`. There is no Downloadable migration.
+- Hosts that load Admin `2.33` or later add `recording_studio_orderable`, run the Orderable and Trashable migrations, register `AdminHomeWidget`, and turn Ordering on for the admin root.
+- Hosts that configure Recording Studio API `1.26` or later set `config.root_type` (this dummy uses `"Workspace"`) and remove `api_management_authorization_required`.
+- Hosts that load Attachable `0.39` or later run the rights-confirmation and slot migrations. Hosts that load MCP `0.57` or later run the event-delivery and usage-log error-detail migrations.
+
 ## [0.20.0] - 2026-12-24
 
 ### Added
@@ -469,7 +484,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Direct Attachable file discovery, ZIP generation via Active Job, package persistence, and an authorized download route.
 - Authorization maps action `:download` to an Accessible role (default `:view`) the same way Attachable does.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/bowerbird-app/RecordingStudio_downloadable/compare/v0.17.0...v0.18.0
